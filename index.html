@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פרוטוטיפ — אפליקציית יועצות תינוקות (כל ההתמחויות)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Heebo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF8F2; --cream-2:#F4EEE3; --surface:#FFFFFF;
+  --ink:#2C2A26; --ink-2:#6B6358; --ink-3:#9C9488; --line:#ECE4D6;
+  --sage:#4E8A75; --sage-d:#3C6E5C; --sage-l:#E7F0EB; --sage-tint:#F1F7F4;
+  --peach:#E2906A; --peach-d:#C9714B; --peach-l:#FBEBE1; --peach-tint:#FDF4ED;
+  --lav:#8B82C9; --lav-l:#EEEBF8;
+  --ok:#3F9D6E; --warn:#E0A23B; --alert:#D2694F;
+  --radius:20px; --radius-s:14px;
+  --shadow:0 6px 22px rgba(60,50,35,.08); --shadow-s:0 2px 8px rgba(60,50,35,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Heebo',sans-serif;background:linear-gradient(160deg,#EFE9DD,#E6DFCF);color:var(--ink);min-height:100dvh;padding:22px 12px 60px}
+h1,h2,h3,h4,.brandfont{font-family:'Rubik',sans-serif}
+.page-head{text-align:center;max-width:960px;margin:0 auto 8px}
+.page-head h1{font-size:23px;font-weight:700}
+.page-head p{color:var(--ink-2);font-size:13.5px;margin-top:6px;line-height:1.6}
+
+/* specialty selector */
+.spec-bar{max-width:960px;margin:16px auto 0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow-s)}
+.spec-bar .lab{font-family:'Rubik';font-weight:600;font-size:12px;color:var(--ink-3);margin-bottom:9px;text-align:center}
+.spec-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.spec{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--cream);border-radius:999px;padding:9px 14px;font-family:'Rubik';font-weight:600;font-size:13px;color:var(--ink-2);cursor:pointer;transition:.15s;min-height:42px}
+.spec .e{font-size:16px}
+.spec.on{background:var(--sage);border-color:var(--sage);color:#fff}
+.spec:active{transform:scale(.96)}
+
+.switcher{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px;margin:14px auto 0;box-shadow:var(--shadow-s);gap:4px}
+.switcher button{border:0;background:transparent;font-family:'Rubik';font-size:13.5px;font-weight:600;color:var(--ink-2);padding:8px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+.switcher button.on{color:#fff}.switcher button.on.prov{background:var(--sage)}.switcher button.on.cli{background:var(--peach)}
+.center{text-align:center}
+.stage{display:flex;gap:30px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:22px}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.col-label{font-family:'Rubik';font-weight:600;font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);padding:6px 14px;border-radius:999px}
+.col-label b{color:var(--sage)}.col.cli .col-label b{color:var(--peach-d)}
+
+.phone{width:340px;max-width:94vw;height:712px;background:var(--cream);border-radius:42px;box-shadow:var(--shadow),0 0 0 9px #1c1a17,0 0 0 11px #2c2a26;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#1c1a17;border-radius:999px;z-index:40}
+.statusbar{height:42px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 4px;font-size:12px;font-weight:600;color:var(--ink);font-family:'Rubik'}
+.app{flex:1;display:flex;flex-direction:column;min-height:0}
+.topbar{padding:8px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar .t-title{font-family:'Rubik';font-weight:700;font-size:18px}
+.topbar .t-sub{font-size:12px;color:var(--ink-3)}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:'Rubik';font-weight:700;color:#fff;font-size:15px;flex-shrink:0}
+.prov .avatar{background:var(--sage)}.cli .avatar{background:var(--peach)}
+.scroll{flex:1;overflow-y:auto;padding:4px 16px 20px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.screen{display:none;animation:fade .25s ease}.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow-s);margin-bottom:12px}
+.card.tint{background:var(--sage-tint)}.cli .card.tint{background:var(--peach-tint)}
+.sec-h{font-family:'Rubik';font-weight:600;font-size:13px;color:var(--ink-3);margin:16px 4px 9px}
+.row{display:flex;align-items:center;gap:11px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{font-size:11px;font-weight:600;font-family:'Rubik';padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px}
+.pill.green{background:var(--sage-l);color:var(--sage-d)}.pill.peach{background:var(--peach-l);color:var(--peach-d)}
+.pill.warnp{background:#FBF0DA;color:#9A6A14}.pill.alertp{background:#F8E2DC;color:#A63E27}.pill.lav{background:var(--lav-l);color:#5b51a3}
+.ico{width:20px;height:20px;flex-shrink:0;stroke-width:2;stroke:currentColor;fill:none}.ico.s{width:17px;height:17px}
+.iconbox{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.ib-sage{background:var(--sage-l);color:var(--sage-d)}.ib-peach{background:var(--peach-l);color:var(--peach-d)}
+.ib-lav{background:var(--lav-l);color:#5b51a3}.ib-warn{background:#FBF0DA;color:#9A6A14}.ib-alert{background:#F8E2DC;color:#A63E27}
+.muted{color:var(--ink-2);font-size:13px;line-height:1.55}.tiny{font-size:11.5px;color:var(--ink-3)}
+.title-s{font-family:'Rubik';font-weight:600;font-size:14.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;font-family:'Rubik';font-weight:600;font-size:14px;padding:12px 16px;cursor:pointer;width:100%;transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.prim{background:var(--sage);color:#fff}.cli .btn.prim{background:var(--peach);color:#fff}
+.btn.ghost{background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}
+.divider{height:1px;background:var(--line);margin:13px 0}
+.bigstat{font-family:'Rubik';font-weight:700;font-size:25px;line-height:1}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.statcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:13px}
+.botnav{display:flex;background:var(--surface);border-top:1px solid var(--line);padding:8px 6px;flex-shrink:0}
+.botnav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;color:var(--ink-3);font-family:'Rubik';font-size:10px;font-weight:600;min-height:48px;justify-content:center}
+.botnav button.on{color:var(--sage)}.cli .botnav button.on{color:var(--peach-d)}
+.botnav .dot{position:relative}
+.botnav .badge{position:absolute;top:-4px;left:-7px;background:var(--alert);color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:999px;display:grid;place-items:center;font-weight:700;padding:0 3px}
+.ring{position:relative;width:54px;height:54px;flex-shrink:0}.ring svg{transform:rotate(-90deg)}
+.ring .rc{font-family:'Rubik';font-weight:700;font-size:13px;position:absolute;inset:0;display:grid;place-items:center;color:var(--sage-d)}
+.cli .ring .rc{color:var(--peach-d)}
+.chat{display:flex;flex-direction:column;gap:9px;padding:4px 2px}
+.msg{max-width:82%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.5}
+.msg.bot{background:var(--surface);border:1px solid var(--line);border-top-right-radius:5px;align-self:flex-start}
+.msg.me{background:var(--peach);color:#fff;border-top-left-radius:5px;align-self:flex-end}
+.msg.sys{align-self:center;background:var(--cream-2);color:var(--ink-2);font-size:11.5px;padding:5px 12px;border-radius:999px;text-align:center}
+.qreplies{display:flex;flex-wrap:wrap;gap:7px;align-self:flex-start;max-width:92%}
+.qr{background:var(--surface);border:1.5px solid var(--peach);color:var(--peach-d);font-family:'Rubik';font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:999px;cursor:pointer;transition:.15s}
+.qr:active{background:var(--peach);color:#fff}
+.chipset{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:13px;padding:11px 12px;font-family:'Rubik';font-weight:600;font-size:13px;cursor:pointer;flex:1;min-width:58px;text-align:center;color:var(--ink);transition:.15s;min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px}
+.chip.sel{background:var(--peach);border-color:var(--peach);color:#fff}
+.fieldlabel{font-family:'Rubik';font-weight:600;font-size:13.5px;margin:15px 2px 2px;display:block}
+.savehint{font-size:11px;color:var(--ok);display:flex;align-items:center;gap:4px;margin-top:9px}
+.spark{display:flex;align-items:flex-end;gap:5px;height:62px;margin-top:8px}
+.spark .b{flex:1;border-radius:5px 5px 3px 3px;position:relative;background:var(--sage-l)}
+.spark .b::after{content:attr(data-d);position:absolute;bottom:-17px;left:0;right:0;text-align:center;font-size:9px;color:var(--ink-3)}
+.spark .b.hi{background:var(--sage)}
+.builder-step{display:flex;gap:10px;align-items:flex-start;padding:10px 0}
+.builder-step .num{width:24px;height:24px;border-radius:50%;background:var(--sage);color:#fff;font-family:'Rubik';font-weight:700;font-size:12px;display:grid;place-items:center;flex-shrink:0}
+.stepline{border-right:2px dashed var(--line);margin-right:11px;height:10px}
+.toggle{width:42px;height:25px;border-radius:999px;background:var(--sage);position:relative;flex-shrink:0}
+.toggle::after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;right:3px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.coursecard{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--surface);margin-bottom:12px}
+.coursecard .thumb{height:90px;display:grid;place-items:center;color:#fff}
+.progbar{height:7px;background:var(--cream-2);border-radius:999px;overflow:hidden}.progbar i{display:block;height:100%;background:var(--peach);border-radius:999px}
+.legend{font-size:13px;text-align:center;color:var(--ink-2);max-width:960px;margin:26px auto 0;line-height:1.7;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.legend b{color:var(--sage)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:14px;font-family:'Rubik';font-weight:600;font-size:14px;box-shadow:var(--shadow);transition:.3s;z-index:99}
+@media(max-width:760px){.phone{height:680px}}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>אפליקציית יועצות תינוקות — פרוטוטיפ לחיץ</h1>
+  <p>בחרו <b>סוג יועצת</b> למטה — ושני הממשקים מתאמנים מחדש: שאלות הבוט, שדות היומן, הסטטיסטיקות וההתראות משתנים אוטומטית.<br>זה ה-DNA של המוצר: <b>תבנית מודולרית לכל התמחות</b>, סביב אותה תשתית.</p>
+</div>
+
+<div class="spec-bar">
+  <div class="lab">סוג היועצת (תבנית פעילה)</div>
+  <div class="spec-chips" id="specChips"></div>
+</div>
+
+<div class="center">
+  <div class="switcher">
+    <button id="sw-both" class="on prov" onclick="showCols('both')">שני הממשקים</button>
+    <button id="sw-prov" onclick="showCols('prov')">יועצת בלבד</button>
+    <button id="sw-cli" onclick="showCols('cli')">לקוחה בלבד</button>
+  </div>
+  <div style="margin-top:12px"><button class="btn prim" style="width:auto;display:inline-flex;padding:11px 22px;background:var(--lav)" onclick="obOpen()">🚀 הדגמת Onboarding ליועצת (3 צעדים)</button></div>
+</div>
+
+<div class="stage" id="stage">
+
+  <!-- CONSULTANT -->
+  <div class="col prov" id="col-prov">
+    <div class="col-label">ממשק <b>היועצת</b> (ספק)</div>
+    <div class="phone prov">
+      <div class="notch"></div><div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="app">
+        <div class="topbar"><div><div class="t-title" id="pvTitle"></div><div class="t-sub" id="pvSub"></div></div><div class="avatar">נ</div></div>
+        <div class="scroll">
+          <div class="screen on" id="pv-today"></div>
+          <div class="screen" id="pv-clients"></div>
+          <div class="screen" id="pv-clientcard"></div>
+          <div class="screen" id="pv-auto"></div>
+          <div class="screen" id="pv-biz"></div>
+        </div>
+        <div class="botnav prov">
+          <button class="on" onclick="pvNav(this,'pv-today')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V21H3z"/></svg>היום</button>
+          <button onclick="pvNav(this,'pv-clients')"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-8 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>לקוחות</button>
+          <button onclick="pvNav(this,'pv-auto')"><span class="dot"><span class="badge">3</span><svg class="ico" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5-3 6-3 6h20s-3-1-3-6a7 7 0 0 0-7-7ZM9 18a3 3 0 0 0 6 0"/></svg></span>בוטים</button>
+          <button onclick="pvNav(this,'pv-biz')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>עסק</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARENT -->
+  <div class="col cli" id="col-cli">
+    <div class="col-label">ממשק <b>הלקוחה</b> (הורה)</div>
+    <div class="phone cli">
+      <div class="notch"></div><div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="app">
+        <div class="topbar"><div><div class="t-title" id="clTitle"></div><div class="t-sub" id="clSub"></div></div><div class="avatar">ד</div></div>
+        <div class="scroll">
+          <div class="screen on" id="cl-home"></div>
+          <div class="screen" id="cl-diary"></div>
+          <div class="screen" id="cl-chat"></div>
+          <div class="screen" id="cl-courses"></div>
+        </div>
+        <div class="botnav cli">
+          <button class="on" onclick="clNav(this,'cl-home')"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V21H3z"/></svg>בית</button>
+          <button onclick="clNav(this,'cl-diary')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h6"/></svg>יומן</button>
+          <button onclick="clNav(this,'cl-chat')"><span class="dot"><span class="badge">1</span><svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5Z"/></svg></span>צ׳אט</button>
+          <button onclick="clNav(this,'cl-courses')"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2ZM6 17h12"/></svg>קורסים</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend" id="legend"></div>
+<!-- ONBOARDING WIZARD -->
+<div id="ob-overlay" style="display:none;position:fixed;inset:0;background:rgba(44,42,38,.5);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:18px">
+  <div class="phone" style="box-shadow:0 20px 60px rgba(0,0,0,.35),0 0 0 9px #1c1a17,0 0 0 11px #2c2a26">
+    <div class="notch"></div><div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+    <div class="app prov">
+      <!-- progress -->
+      <div id="ob-prog" style="display:none;padding:14px 18px 4px"><div style="display:flex;gap:6px">
+        <div class="obp" style="flex:1;height:5px;border-radius:999px;background:var(--sage)"></div>
+        <div class="obp" style="flex:1;height:5px;border-radius:999px;background:var(--line)"></div>
+        <div class="obp" style="flex:1;height:5px;border-radius:999px;background:var(--line)"></div>
+      </div></div>
+      <div class="scroll" id="ob-body" style="padding:18px"></div>
+      <div style="padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center" id="ob-foot"></div>
+    </div>
+  </div>
+  <button onclick="obClose()" style="position:absolute;top:20px;left:20px;background:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer;box-shadow:var(--shadow)">✕</button>
+</div>
+
+<div id="toast">היומן נשלח ✓ היועצת קיבלה התראה</div>
+
+<script>
+/* ---------- DATA: one template per specialty ---------- */
+const SPECS = {
+  sleep:{ label:'יועצת שינה', e:'🌙', consult:'נועה', track:'מסלול שינה',
+    client:'משפחת לוי · שירה (8 ח׳)', baby:'שירה', mother:'דנה', day:5, total:14, msgUsed:12, msgTotal:20,
+    alerts:[['alert','משפחת לוי · שירה','דיווחה 6+ יקיצות — חריגה מהמגמה'],['warn','משפחת כהן · איתי','לא מילא יומן בוקר — נשלחה תזכורת'],['ok','מיכל מסתיים מחר','משפחת אברהם — להציע הארכה?']],
+    sessions:[['אבחון שינה — פרץ','זום · 45 דק׳','10:30'],['מעקב — לוי','טלפון · 15 דק׳','14:00']],
+    stats:[['יקיצות אמש','6','מעל הממוצע','var(--alert)'],['שינה רצופה','5.5ש׳','−1.2 מאתמול','var(--sage)']],
+    sparkLabel:'יקיצות לילה · 7 ימים', spark:[40,55,45,60,50,35,95],
+    botTitle:'בוט שאלת בוקר — שינה', sched:'כל בוקר 08:00 · וואטסאפ',
+    steps:[['"בוקר טוב 🌙 איך {שם} ישן הלילה?"','😴 מצוין · 😐 בסדר · 😫 קשה'],['"כמה יקיצות היו הלילה?"','0-1 · 1-2 · 2-3 · 3-4 · 4-5 · 6+'],['"כמה זמן לקח להירדם? משהו חריג?"','נשמר ליומן הלקוחה ←']],
+    morningTask:'איך שירה ישנה הלילה? 🌙',
+    diary:[['איך {שם} ישנה הלילה?',['😴 מצוין','😐 בסדר','😫 קשה'],1],['כמה יקיצות היו הלילה?',['0-1','1-2','2-3','3-4','4+'],3],['כמה זמן לקח להירדם?',['0-15 ד׳','15-30 ד׳','30-60 ד׳','+1 ש׳'],1]],
+    chatGreet:'בוקר טוב 🌙 איך שירה ישנה הלילה?', chatMe:'בסדר, אבל היו הרבה יקיצות 😔', chatFollow:'תודה שעדכנת 💛 כמה יקיצות בערך?', qreplies:['3-4','4-5','5-6','6+'],
+    course:'שינה רגועה ב-14 יום' },
+
+  lactation:{ label:'יועצת הנקה', e:'🤱', consult:'מאיה', track:'ליווי הנקה',
+    client:'משפחת פרץ · יהלי (3 שב׳)', baby:'יהלי', mother:'רוני', day:4, total:10, msgUsed:8, msgTotal:30,
+    alerts:[['alert','משפחת פרץ · יהלי','רק 6 האכלות ב-24ש׳ — מתחת לסף 8'],['warn','משפחת דוד · עלמא','5 החתלות רטובות בלבד — לעקוב'],['ok','משקל שבועי','3 תינוקות צריכים שקילה חוזרת']],
+    sessions:[['ביקור בית — פרץ','אחיזה + כאב · 60 דק׳','11:00'],['מעקב — דוד','וידאו האכלה · 20 דק׳','15:30']],
+    stats:[['האכלות / 24ש׳','6','מתחת לסף 8','var(--alert)'],['החתלות רטובות','5','גבולי','var(--warn)']],
+    sparkLabel:'האכלות ביממה · 7 ימים', spark:[70,75,65,80,60,72,55],
+    botTitle:'בוט לוג האכלות — הנקה', sched:'אחרי כל האכלה + סיכום ערב · וואטסאפ',
+    steps:[['"רשמי האכלה: איזה שד?"','שמאל · ימין · שניהם'],['"כמה דקות? והחתלה?"','דקות + 💧 PEE · 💩 POOP'],['ספירה אוטומטית + התראת סף','<8 האכלות/24ש׳ → התראה ליועצת ←']],
+    morningTask:'כמה האכלות היו ביממה? 🤱',
+    diary:[['כמה האכלות ב-24 השעות?',['פחות מ-6','6-7','8-9','10+'],1],['החתלות רטובות (PEE)?',['0-3','4-5','6-7','8+'],1],['אחיזה — כואב?',['ללא כאב','קצת','כואב מאוד'],1]],
+    chatGreet:'בוקר טוב 🤱 איך עברה ההנקה הלילה? כמה האכלות בערך?', chatMe:'אולי 6, יהלי ישנה הרבה', chatFollow:'שמתי לב 💛 6 קצת מעט בגיל הזה. כמה החתלות רטובות היו?', qreplies:['3-4','5','6-7','8+'],
+    course:'הנקה בקלות — מדריך מלא' },
+
+  solids:{ label:'יועצת מוצקים/תזונה', e:'🥑', consult:'תמר', track:'מעבר למוצקים',
+    client:'משפחת רז · איתן (6 ח׳)', baby:'איתן', mother:'ליאת', day:8, total:21, msgUsed:9, msgTotal:25,
+    alerts:[['alert','משפחת רז · איתן','דיווח על פריחה אחרי ביצה — לבדוק'],['warn','כלל 4 ימים','אבוקדו הוכנס אתמול — לעקוב 3 ימים'],['ok','משפחת גל · נועה','סיימה שבוע מזונות ראשונים בהצלחה']],
+    sessions:[['ייעוץ פתיחת מוצקים — רז','זום · 40 דק׳','12:00'],['מעקב BLW — גל','טלפון · 15 דק׳','16:00']],
+    stats:[['מזונות חדשים השבוע','4','מתוכם 1 בתגובה','var(--warn)']  ,['תגובות אלרגיה','1','פריחה — ביצה','var(--alert)']],
+    sparkLabel:'מזונות חדשים · 7 ימים', spark:[20,40,30,50,60,45,70],
+    botTitle:'בוט יומן מזון — מוצקים', sched:'כל ערב 19:00 · וואטסאפ',
+    steps:[['"מה {שם} אכל היום? מזון חדש?"','בחירה מרשימה / טקסט חופשי'],['אם חדש → התראת כלל 4 ימים','מעקב 3 ימים על אותו מזון'],['"הייתה תגובה?"','פריחה · אקזמה · ריפלוקס · שלשול · אין ←']],
+    morningTask:'מה איתן אכל היום? 🥑',
+    diary:[['מה איתן אכל היום?',['ירק','פרי','דגן','חלבון'],0],['מזון חדש?',['כן — ראשון','המשך מעקב','לא'],0],['הייתה תגובה?',['אין','פריחה','ריפלוקס','שלשול'],0]],
+    chatGreet:'ערב טוב 🥑 מה איתן טעם היום? משהו חדש?', chatMe:'נתתי ביצה בפעם הראשונה', chatFollow:'מעולה שמתעדים! 💛 ביצה = אלרגן, נעקוב 3 ימים. הייתה תגובה בעור או בעיכול?', qreplies:['אין תגובה','פריחה קלה','הקאה','שלשול'],
+    course:'מוצקים בלי דרמה — BLW' },
+
+  potty:{ label:'יועצת גמילה', e:'🚽', consult:'שירן', track:'גמילה מחיתולים',
+    client:'משפחת מור · רוני (2.5 ש׳)', baby:'רוני', mother:'אסנת', day:3, total:14, msgUsed:11, msgTotal:25,
+    alerts:[['alert','משפחת מור · רוני','5 תאונות אתמול — אחרי 14:00','ריכוז'],['warn','משפחת בר · עידו','לא דיווח יומן — תזכורת נשלחה'],['ok','משפחת מור','3 הצלחות עצמאיות ראשונות! 🎉']],
+    sessions:[['ייעוץ פתיחת גמילה — מור','זום · 40 דק׳','11:30'],['מעקב — בר','טלפון · 15 דק׳','17:00']],
+    stats:[['הצלחות היום','4','שיפור','var(--sage)'],['תאונות היום','5','רובן אחה״צ','var(--warn)']],
+    sparkLabel:'הצלחות מול תאונות · 7 ימים', spark:[20,30,40,35,55,60,80],
+    botTitle:'בוט לוג גמילה', sched:'אחרי כל אירוע + סיכום ערב · וואטסאפ',
+    steps:[['"מה קרה עכשיו?"','✅ הצלחה · ❌ ללא · 💧 תאונה · 🔄 תאונה→הצלחה'],['"בקשה עצמאית?"','כן · לא  (+ חותמת זמן אוטומטית)'],['אנליטיקה לפי שעה','באיזו שעה מתרכזות התאונות ←']],
+    morningTask:'איך הלך הבוקר עם הסיר? 🚽',
+    diary:[['התוצאה האחרונה?',['✅ הצלחה','💧 תאונה','🔄 תאונה→הצלחה'],0],['רוני ביקש בעצמו?',['כן','לא','בעזרת תזכורת'],0],['מתי זה היה?',['בוקר','צהריים','אחה״צ','ערב'],2]],
+    chatGreet:'בוקר טוב 🚽 איך התחיל היום עם רוני? הצלחה או תאונה?', chatMe:'הצלחה אחת ותאונה אחת', chatFollow:'התקדמות יפה 💛 ההצלחה — רוני ביקש לבד או הצעת לו?', qreplies:['ביקש לבד','אני הצעתי','אחרי תזכורת'],
+    course:'גמילה ב-5 ימים — שיטה רגועה' },
+
+  dev:{ label:'יועצת התפתחות', e:'🧸', consult:'ענבל', track:'ליווי התפתחותי',
+    client:'משפחת שני · אלון (5 ח׳)', baby:'אלון', mother:'הדס', day:2, total:30, msgUsed:4, msgTotal:15,
+    alerts:[['warn','משפחת שני · אלון','עדיין לא מתהפך — לעקוב שבועיים'],['ok','וידאו tummy time','משפחת קוך העלתה סרטון חדש'],['ok','משפחת שני','השיג אחיזת חפץ ראשונה 🎉']],
+    sessions:[['הערכת התפתחות — שני','וידאו + שאלון · 50 דק׳','10:00'],['מעקב מוטורי — קוך','זום · 20 דק׳','15:00']],
+    stats:[['אבני דרך החודש','2','בקצב תקין','var(--sage)'],['וידאו לבדיקה','1','ממתין לצפייה','var(--warn)']],
+    sparkLabel:'דקות tummy time · 7 ימים', spark:[30,45,40,55,50,65,75],
+    botTitle:'בוט מעקב אבני-דרך', sched:'פעמיים בשבוע · וואטסאפ',
+    steps:[['"מה {שם} עשה חדש השבוע?"','התהפכות · ישיבה · אחיזה · מלמול'],['"כמה tummy time היום?"','דקות (סליידר)'],['בקשת וידאו קצר','להעלאה לבדיקת היועצת ←']],
+    morningTask:'מה אלון עשה חדש השבוע? 🧸',
+    diary:[['משהו חדש השבוע?',['התהפך','ישב נתמך','אחז חפץ','עדיין לא'],3],['כמה tummy time היום?',['0-5 ד׳','5-15 ד׳','15-30 ד׳','+30 ד׳'],1],['מצב הרוח כללי?',['רגוע','רגיל','עצבני'],1]],
+    chatGreet:'היי 🧸 איך אלון השבוע? משהו חדש בתנועה?', chatMe:'עדיין לא מתהפך, קצת מודאגת', chatFollow:'תודה ששיתפת 💛 בגיל 5 חודשים זה עדיין בטווח. כמה זמן בטן ביום הוא עושה?', qreplies:['כמעט ולא','5-10 דקות','15+ דקות'],
+    course:'התפתחות מוטורית — שנה ראשונה' },
+
+  doula:{ label:'דולה / אחרי לידה', e:'🤰', consult:'אורית', track:'ליווי אחרי לידה',
+    client:'משפחת חן · תאומים (10 ימים)', baby:'התאומים', mother:'מיכל', day:6, total:21, msgUsed:14, msgTotal:40,
+    alerts:[['alert','מיכל חן','דיווחה על מצב רוח ירוד — לבדוק EPDS'],['warn','משפחת חן','שינה אמא < 3ש׳ — להציע ביקור לילה'],['ok','משפחת לב','עברה לשגרת האכלה יציבה']],
+    sessions:[['ביקור בית — חן','התאוששות + תאומים · 3ש׳','12:00'],['שיחת תמיכה — לב','טלפון · 30 דק׳','18:00']],
+    stats:[['שינה של אמא','2.5ש׳','נמוך מאוד','var(--alert)'],['מצב רוח (1-5)','2','לעקוב','var(--warn)']],
+    sparkLabel:'שעות שינה של אמא · 7 ימים', spark:[40,30,35,25,45,30,20],
+    botTitle:'בוט צ׳ק-אין אחרי לידה', sched:'כל בוקר 09:00 · וואטסאפ',
+    steps:[['"בוקר טוב, איך את מרגישה?"','😊 טוב · 😐 בסדר · 😢 קשה'],['"כמה שעות ישנת?"','סליידר שעות'],['"איך ההאכלה והתינוקות?"','+ דגל אדום → התראה מיידית ליועצת ←']],
+    morningTask:'בוקר טוב מיכל — איך את מרגישה? 🤰',
+    diary:[['איך את מרגישה הבוקר?',['😊 טוב','😐 בסדר','😢 קשה'],2],['כמה שעות ישנת?',['<2','2-4','4-6','6+'],0],['ההאכלה זורמת?',['כן','עם קושי','צריכה עזרה'],1]],
+    chatGreet:'בוקר טוב מיכל 🤰 איך את מרגישה היום? ישנת קצת?', chatMe:'מותשת, כמעט לא ישנתי', chatFollow:'אני כאן איתך 💛 זה שלב תובעני מאוד. בא לך שאגיע הלילה לביקור כדי שתישני כמה שעות?', qreplies:['כן בבקשה','אולי מחר','נסתדר'],
+    course:'החודש הראשון — ליווי אמהות' },
+
+  parenting:{ label:'מדריכת הורות', e:'👨‍👩‍👧', consult:'יעל', track:'הדרכת הורים',
+    client:'משפחת אבני · יותם (3 ש׳)', baby:'יותם', mother:'נטע', day:4, total:8, msgUsed:6, msgTotal:20,
+    alerts:[['warn','משפחת אבני · יותם','התקפי זעם בשעת השינה — 4 השבוע'],['ok','משפחת אבני','שגרת ערב חדשה הוטמעה'],['ok','משפחת שגב','סיימה מטרת גבולות בארוחות']],
+    sessions:[['מפגש הדרכה — אבני','זום · 50 דק׳','11:00'],['מעקב יעדים — שגב','טלפון · 20 דק׳','16:30']],
+    stats:[['התקפי זעם השבוע','4','ירידה מ-7','var(--sage)'],['יעדים פעילים','2','בתהליך','var(--warn)']],
+    sparkLabel:'התקפי זעם · 7 ימים', spark:[80,70,75,55,50,40,35],
+    botTitle:'בוט מעקב התנהגות', sched:'כל ערב 20:00 · וואטסאפ',
+    steps:[['"איך עבר היום עם {שם}?"','😊 רגוע · 😐 מעורב · 😣 מאתגר'],['"היו התקפי זעם? מתי?"','מספר + שעה (לזיהוי דפוס)'],['"איך הגבת?"','לתיעוד ועיבוד במפגש ←']],
+    morningTask:'איך עבר היום עם יותם? 👨‍👩‍👧',
+    diary:[['איך עבר היום עם יותם?',['😊 רגוע','😐 מעורב','😣 מאתגר'],1],['היו התקפי זעם?',['אין','1-2','3+'],1],['מתי הכי קשה?',['בוקר','ארוחות','שינה','מעברים'],2]],
+    chatGreet:'ערב טוב 👨‍👩‍👧 איך עבר היום עם יותם?', chatMe:'קשה, היו כמה התקפים לפני השינה', chatFollow:'תודה שתיעדת 💛 אני רואה דפוס סביב השינה. כמה התקפים בערך היו היום?', qreplies:['1-2','3-4','5+'],
+    course:'גבולות באהבה — הורות רגועה' },
+
+  cst:{ label:'CST / קרניוסקרל', e:'🌸', consult:'ליאת', track:'סדרת טיפולי CST',
+    tier:'טיפול משלים · ראיות חלשות', disclaimer:'CST הוא טיפול משלים. מטפלים מדווחים על שיפור אצל חלק מהתינוקות, אך אין לכך ביסוס מחקרי מוצק. אינו מחליף מעקב רפואי.',
+    client:'משפחת נחום · עמית (7 שב׳)', baby:'עמית', mother:'שני', day:3, total:6, msgUsed:7, msgTotal:20,
+    alerts:[['warn','משפחת נחום · עמית','ראש נוטה ימינה — לוודא ניתוב לפיזיו׳ התפתחותית'],['ok','משפחת נחום','עברה יממה מהטיפול — דווח שיפור בגזים'],['ok','הערכה מחדש','להעריך מסלול בטיפול 3']],
+    sessions:[['טיפול CST — נחום','קליניקה · 40 דק׳','11:00'],['התייעצות הנקה — ניתוב','טלפון · 15 דק׳','15:00']],
+    stats:[['שינה רצופה (לילה)','4.5ש׳','שיפור קל','var(--sage)'],['בכי לא-מנוחם','1-3ש׳','לעקוב','var(--warn)']],
+    sparkLabel:'שעות שינה רצופה · 7 ימים', spark:[35,40,45,40,55,60,70],
+    botTitle:'בוט מעקב CST', sched:'בוקר יומי + 24ש׳ אחרי טיפול · וואטסאפ',
+    steps:[['"בוקר טוב 🌸 כמה שעות עמית ישן/ה ברצף?"','מספר שעות'],['"לאיזה צד הראש נוטה בשכיבה?"','ימין · שמאל · לשני הצדדים → ניתוב רפואי'],['24-48ש׳ אחרי טיפול: "שמתם לב לשינוי?"','בכי · גזים · שינה ←']],
+    morningTask:'איך עבר הלילה על עמית? 🌸',
+    diary:[['כמה שעות {שם} ישן ברצף?',['פחות מ-3','3-5','5-7','7+'],1],['כמה בכי לא-מנוחם היה היום?',['פחות משעה','1-3 שעות','יותר'],1],['לאיזה צד הראש נוטה?',['ימין','שמאל','לשני הצדדים'],0]],
+    chatGreet:'בוקר טוב 🌸 איך עבר הלילה? כמה שעות עמית ישן ברצף בערך?', chatMe:'בערך 4 שעות, עם הרבה גזים', chatFollow:'תודה שעדכנת 💛 שמתי לב לשיפור קטן מאתמול. לאיזה צד הראש נוטה כשהוא שוכב?', qreplies:['ימין','שמאל','לשני הצדדים'],
+    course:'הרגעת תינוקות — מדריך להורים' },
+
+  babywearing:{ label:'יועצת מנשא', e:'🧣', consult:'דנה', track:'ייעוץ מנשא',
+    tier:'שירות ארגונומי-חינוכי', disclaimer:'ייעוץ מנשא הוא שירות ארגונומי-חינוכי. לשאלות על מפרקי ירכיים, דיספלזיה או טורטיקוליס — חשוב לפנות לרופא/ה.',
+    client:'משפחת אורן · רוני (4 ח׳)', baby:'רוני', mother:'גל', day:1, total:3, msgUsed:3, msgTotal:15,
+    alerts:[['alert','משפחת אורן · רוני','דיווח: אין מרווח סנטר-חזה — בדיקת דרכי אוויר!'],['ok','משפחת אורן','רוני כבר יושב — זמן לבדוק נשיאה על הגב'],['ok','משפחת ברק','התאמת מנשא הושלמה']],
+    sessions:[['התאמת מנשא — אורן','בית · 60 דק׳','10:30'],['refit גדילה — ברק','וידאו · 20 דק׳','16:30']],
+    stats:[['משקל נוכחי','6.5 ק"ג','מתאים למנשא','var(--sage)'],['בדיקת בטיחות','דגל','מרווח סנטר','var(--alert)']],
+    sparkLabel:'דקות נשיאה ביום · 7 ימים', spark:[20,30,45,40,55,60,65],
+    botTitle:'בוט בדיקת מנשא בטוח', sched:'אחרי שימוש + refit לפי גדילה · וואטסאפ',
+    steps:[['"הברכיים גבוהות מהפופיק, בצורת M? 🦵"','כן · הרגליים תלויות ישר → תיקון'],['"יש מרווח אצבע בין הסנטר לחזה?"','כן · לא → דגל דרכי אוויר'],['טריגר גדילה: "רוני כבר יושב?"','זמן לבדוק נשיאה על הגב 😊 ←']],
+    morningTask:'בדיקת מנשא בטוח לרוני 🧣',
+    diary:[['הברכיים בצורת M (גבוהות מהפופיק)?',['כן','תלויות ישר למטה'],0],['יש מרווח אצבע בין הסנטר לחזה?',['כן','לא'],0],['מרגישים כאב בגב/כתפיים?',['לא','כן'],0]],
+    chatGreet:'היי 🧣 בדיקה קצרה — כשרוני במנשא, הברכיים גבוהות מהפופיק בצורת M?', chatMe:'האמת שהרגליים די תלויות ישר', chatFollow:'תודה שבדקת 💛 בואי נתקן את זה יחד — זה חשוב לירכיים. שולחת לך סרטון קצר. ויש מרווח אצבע בין הסנטר לחזה?', qreplies:['כן יש','לא ממש'],
+    course:'מנשא נכון — סרטוני הדרכה' },
+
+  crying_colic:{ label:'יועצת בכי/הרגעה', e:'🫧', consult:'רותם', track:'ליווי בכי והרגעה',
+    tier:'תמיכה · גבול הפניה חזק', disclaimer:'בכי תקין-התפתחותי הוא חלק מגדילת התינוק. המטרה היא לתמוך בכם ולזהות מתי כדאי לפנות לרופא/ה — לא תמיד "לתקן" את הבכי.',
+    client:'משפחת שמש · אלה (6 שב׳)', baby:'אלה', mother:'נועם', day:4, total:14, msgUsed:18, msgTotal:30,
+    alerts:[['alert','משפחת שמש · נועם','מצב מטפל נמוך + "כלום לא עזר" — נשלח מסר תמיכה'],['warn','משפחת שמש · אלה','שיא בכי בערב — תואם עקומת PURPLE (6 שב׳)'],['ok','משפחת לוז','עברה את שיא הבכי, במגמת ירידה']],
+    sessions:[['שיחת ליווי — שמש','טלפון · 40 דק׳','12:00'],['מעקב הרגעה — לוז','וידאו · 20 דק׳','17:30']],
+    stats:[['בכי ביממה','3-4ש׳','שיא PURPLE','var(--warn)'],['מצב המטפל (1-5)','2','לתמוך','var(--alert)']],
+    sparkLabel:'שעות בכי ביממה · 7 ימים', spark:[70,80,90,85,75,65,55],
+    botTitle:'בוט ליווי בכי', sched:'בוקר יומי · וואטסאפ',
+    steps:[['"בוקר טוב ☀️ כמה זמן בכי היה ב-24 שעות?"','פחות משעה · 1-3 · יותר'],['"כשמרימים — הבכי נרגע או ממשיך?"','נרגע · ממשיך (מבדל קליני)'],['"ואיך *אתם* מחזיקים מעמד?"','1-5 → מסר תמיכה אם נמוך ←']],
+    morningTask:'איך עבר עליכם הלילה? 🫧',
+    diary:[['כמה בכי היה ב-24 השעות?',['פחות משעה','1-3 שעות','יותר'],1],['כשמרימים ומנחמים — נרגע?',['נרגע','ממשיך גם אחרי'],0],['ואיך אתם מחזיקים מעמד?',['😣 שחוקים','😐 ככה-ככה','🙂 בסדר'],1]],
+    chatGreet:'בוקר טוב ☀️ איך עבר עליכם הלילה? כמה זמן של בכי היה בערך?', chatMe:'הרבה… בערב זה היה בלתי פוסק, אני גמורה', chatFollow:'אני כאן איתך 💛 בגיל הזה זה בדיוק שיא הבכי הטבעי, וזה יירגע. הכי חשוב — אם מגיע רגע של שחיקה, מותר להניח את אלה בבטחה במיטה ולצאת לנשום דקה. את עושה עבודה מדהימה.', qreplies:['תודה 🙏','בא לי לדבר'],
+    course:'לשרוד את חודשי הבכי — הורים' },
+
+  reflexology:{ label:'רפלקסולוגיה לתינוקות', e:'👣', consult:'אורלי', track:'ליווי רפלקסולוגיה',
+    tier:'טיפול משלים · ראיות חלשות', disclaimer:'רפלקסולוגיה היא טיפול משלים ולא תחליף לטיפול רפואי. אם הבכי מלווה בחום, הקאות או ירידה במשקל — פנו לרופא/ה.',
+    client:'משפחת גיל · תום (3 ח׳)', baby:'תום', mother:'מאי', day:5, total:14, msgUsed:6, msgTotal:20,
+    alerts:[['ok','משפחת גיל · תום','דווח: פחות גזים, יציאות סדירות יותר'],['warn','משפחת גיל','להזכיר: עיסוי קצר עד 5 דק׳'],['ok','משפחת רום','התחילה מיקרו-סשנים יומיים']],
+    sessions:[['הדרכת הורים — גיל','וידאו · 30 דק׳','11:30'],['מעקב — רום','טלפון · 15 דק׳','16:00']],
+    stats:[['מיקרו-סשנים היום','2','בקצב טוב','var(--sage)'],['גזים/בכי','שיפור','מאתמול','var(--sage)']],
+    sparkLabel:'מיקרו-סשנים ביום · 7 ימים', spark:[30,45,40,55,50,60,70],
+    botTitle:'בוט מעקב רפלקסולוגיה', sched:'ערב יומי · וואטסאפ',
+    steps:[['"עשיתם היום עיסוי קצר לכפות הרגליים? כמה?"','לא · פעם · 2-3 · יותר'],['"איך תום הגיב תוך כדי?"','נרגע · נהנה · אי-שקט'],['"מאז אתמול — פחות גזים/בכי?"','שיפור · ללא שינוי · החמרה ←']],
+    morningTask:'עשיתם היום עיסוי לתום? 👣',
+    diary:[['כמה מיקרו-סשנים היו היום?',['לא היום','פעם','2-3','יותר'],1],['איך תום הגיב תוך כדי?',['נרגע','נהנה','אי-שקט'],0],['מאז אתמול — פחות גזים/בכי?',['שיפור','ללא שינוי','החמרה'],0]],
+    chatGreet:'ערב טוב 👣 עשיתם היום עיסוי קצר לכפות הרגליים של תום?', chatMe:'כן, פעמיים, הוא ממש נהנה', chatFollow:'איזה כיף 💛 התגובה הזו נהדרת. ומאז אתמול — שמתם לב לפחות גזים או בכי?', qreplies:['שיפור','אותו דבר','החמרה'],
+    course:'מגע מרגיע — רפלקסולוגיה לתינוק' },
+};
+const ORDER=['sleep','lactation','solids','potty','dev','doula','parenting','cst','babywearing','crying_colic','reflexology'];
+let CUR='sleep';
+
+/* ---------- render helpers ---------- */
+function dash(pct){const c=144; return c-(c*pct/100);}
+function alertIcon(t){return t==='alert'?'<path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>':t==='warn'?'<path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/><path d="M12 7v5l3 2"/>':'<path d="M20 6 9 17l-5-5"/>';}
+function ibClass(t){return t==='alert'?'ib-alert':t==='warn'?'ib-warn':'ib-sage';}
+
+function renderProvider(s){
+  document.getElementById('pvTitle').textContent='בוקר טוב, '+s.consult+' '+s.e;
+  document.getElementById('pvSub').textContent='יום שלישי · 7 לקוחות · '+s.label;
+
+  // TODAY
+  let alerts=s.alerts.map(a=>`<div class="row" style="margin-bottom:10px"><div class="iconbox ${ibClass(a[0])}"><svg class="ico s" viewBox="0 0 24 24">${alertIcon(a[0])}</svg></div><div style="flex:1"><div class="title-s">${a[1]}</div><div class="tiny">${a[2]}</div></div></div>`).join('');
+  let sess=s.sessions.map((x,i)=>`${i>0?'<div class="divider"></div>':''}<div class="between"><div class="row"><div class="iconbox ib-sage"><svg class="ico s" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></div><div><div class="title-s">${x[0]}</div><div class="tiny">${x[1]}</div></div></div><span class="pill green">${x[2]}</span></div>`).join('');
+  document.getElementById('pv-today').innerHTML=`
+    <div class="card tint"><div class="between"><div><div class="title-s">התראות מהבוטים</div><div class="tiny">תבנית ${s.label}</div></div><div class="iconbox ib-sage"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5-3 6-3 6h20s-3-1-3-6a7 7 0 0 0-7-7Z"/><path d="M9 18a3 3 0 0 0 6 0"/></svg></div></div><div class="divider"></div>${alerts}</div>
+    <div class="sec-h">הפגישות של היום</div><div class="card">${sess}</div>
+    <div class="sec-h">מיכל ליווי פעיל</div>
+    <div class="card"><div class="row"><div class="ring"><svg width="54" height="54"><circle cx="27" cy="27" r="23" stroke="#E7F0EB" stroke-width="6" fill="none"/><circle cx="27" cy="27" r="23" stroke="#4E8A75" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="144" stroke-dashoffset="${dash(s.day/s.total*100)}"/></svg><div class="rc">${s.day}/${s.total}</div></div><div style="flex:1"><div class="title-s">${s.client}</div><div class="tiny">${s.track} · נותרו ${s.total-s.day} ימים · ${s.msgUsed}/${s.msgTotal} הודעות</div></div></div></div>`;
+
+  // CLIENTS
+  document.getElementById('pv-clients').innerHTML=`
+    <div class="card tint" style="padding:12px 15px"><div class="between"><div class="title-s">7 לקוחות פעילות · ${s.label}</div><span class="pill green">+ חדשה</span></div></div>
+    <div class="sec-h">לקוחות</div>
+    <div class="card" onclick="pvSet('pv-clientcard')" style="cursor:pointer"><div class="between"><div class="row"><div class="avatar" style="background:var(--sage)">${s.baby[0]}</div><div><div class="title-s">${s.client}</div><div class="tiny">${s.track} · יום ${s.day}/${s.total}</div></div></div><span class="pill ${s.stats[0][3]==='var(--alert)'?'alertp':'green'}">${s.stats[0][3]==='var(--alert)'?'חריגה':'תקין'}</span></div></div>
+    <div class="card"><div class="between"><div class="row"><div class="avatar" style="background:#8FB7A6">ד</div><div><div class="title-s">משפחת דוד · עלמא</div><div class="tiny">${s.track} · יום 9/${s.total}</div></div></div><span class="pill warnp">יומן חסר</span></div></div>
+    <div class="card"><div class="between"><div class="row"><div class="avatar" style="background:#8B82C9">ג</div><div><div class="title-s">משפחת גל · נועה</div><div class="tiny">${s.track} · חדשה</div></div></div><span class="pill lav">חדשה</span></div></div>`;
+
+  // CLIENT CARD
+  let stat=s.stats.map(st=>`<div class="statcard"><div class="tiny">${st[0]}</div><div class="bigstat" style="color:${st[3]}">${st[1]}</div><div class="tiny">${st[2]}</div></div>`).join('');
+  let bars=s.spark.map((h,i)=>`<div class="b ${i===6?'hi':''}" style="height:${h}%" data-d="${['א','ב','ג','ד','ה','ו','ש'][i]}"></div>`).join('');
+  document.getElementById('pv-clientcard').innerHTML=`
+    <div class="card"><div class="row"><div class="avatar" style="background:var(--sage);width:46px;height:46px">${s.baby[0]}</div><div style="flex:1"><div class="title-s" style="font-size:16px">${s.client}</div><div class="tiny">${s.track} · יום ${s.day}/${s.total} · אמא: ${s.mother}</div></div></div></div>
+    <div class="statgrid">${stat}</div>
+    <div class="card"><div class="title-s">${s.sparkLabel}</div><div class="spark">${bars}</div><div style="height:14px"></div><div class="tiny" style="margin-top:8px">📈 הנתונים נאספים אוטומטית מהבוט — לא צריך לרדוף.</div></div>
+    <button class="btn ghost" onclick="pvSet('pv-clients')">← חזרה לרשימה</button>`;
+
+  // AUTOMATIONS
+  let steps=s.steps.map((st,i)=>`<div class="builder-step"><div class="num">${i+1}</div><div><div class="title-s">${st[0]}</div><div class="tiny">${st[1]}</div></div></div>${i<s.steps.length-1?'<div class="stepline"></div>':''}`).join('');
+  let others=ORDER.filter(k=>k!==CUR).slice(0,3).map(k=>`<div class="card"><div class="between"><div class="row"><div class="iconbox ib-lav">${SPECS[k].e}</div><div class="title-s">${SPECS[k].label}</div></div><span class="pill green">הוסף תבנית</span></div></div>`).join('');
+  let pvDisc = s.disclaimer ? `<div class="card" style="background:#FBF6EC;border-color:#EBDCBE;display:flex;gap:9px;align-items:flex-start"><svg class="ico s" style="color:#9A6A14;margin-top:1px" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><div><div class="title-s" style="font-size:12.5px;color:#7a5a17">${s.tier||'הסתייגות'}</div><div class="tiny" style="color:#7a5a17;line-height:1.5">${s.disclaimer} מוצג אוטומטית בתחתית כל הודעה.</div></div></div>` : '';
+  document.getElementById('pv-auto').innerHTML=`
+    <div class="card tint"><div class="between"><div><div class="title-s">${s.botTitle}</div><div class="tiny">פעיל · 5 לקוחות · וואטסאפ + טלגרם</div></div><div class="toggle"></div></div></div>
+    ${pvDisc}
+    <div class="sec-h">הרצף · ${s.sched}</div><div class="card">${steps}</div>
+    <div class="card"><div class="between"><div class="row"><div class="iconbox ib-warn"><svg class="ico s" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/></svg></div><div style="flex:1"><div class="title-s">תזכורת אם לא ענתה</div><div class="tiny">nudge עדין → אחרון אחרי 4 שעות</div></div></div><div class="toggle"></div></div></div>
+    <div class="sec-h">תבניות התמחות נוספות</div>${others}`;
+
+  // BIZ
+  document.getElementById('pv-biz').innerHTML=`
+    <div class="statgrid"><div class="statcard"><div class="tiny">הכנסה החודש</div><div class="bigstat" style="color:var(--sage)">₪8,400</div></div><div class="statcard"><div class="tiny">מיכלים פעילים</div><div class="bigstat" style="color:var(--sage)">5</div></div></div>
+    <div class="sec-h">חבילות · ${s.label}</div>
+    <div class="card"><div class="between"><div class="title-s">${s.track} מלא</div><span class="pill green">₪${s.total>14?'2,800':'2,400'}</span></div><div class="tiny" style="margin-top:6px">אבחון + תוכנית + מעקב בבוט + שיחות</div></div>
+    <div class="card"><div class="between"><div class="title-s">ליווי קצר</div><span class="pill green">₪890</span></div></div>
+    <div class="sec-h">חשבונית ותשלום</div>
+    <div class="card tint"><div class="row"><div class="iconbox ib-sage"><svg class="ico s" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM3 11h18"/></svg></div><div style="flex:1"><div class="title-s">מחובר ל-iCount + Bit</div><div class="tiny">חשבונית אוטומטית בכל תשלום</div></div><span class="pill green">✓</span></div></div>
+    <div class="sec-h">קורס דיגיטלי</div>
+    <div class="coursecard"><div class="thumb" style="background:linear-gradient(135deg,#4E8A75,#6BAE96)"><svg class="ico" style="width:32px;height:32px" viewBox="0 0 24 24"><path d="m23 7-7 5 7 5V7zM1 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H1z"/></svg></div><div style="padding:12px"><div class="title-s">${s.course}</div><div class="tiny">42 נרשמות · ₪260</div></div></div>`;
+}
+
+function renderClient(s){
+  document.getElementById('clTitle').textContent='שלום '+s.mother+' ☀️';
+  document.getElementById('clSub').textContent='ההתקדמות של '+s.baby;
+  let bars=s.spark.map((h,i)=>`<div class="b" style="height:${h}%;background:${i>=5?'var(--peach)':'var(--peach-l)'}" data-d="${['א','ב','ג','ד','ה','ו','ש'][i]}"></div>`).join('');
+  document.getElementById('cl-home').innerHTML=`
+    <div class="card tint" style="text-align:center;padding:20px 15px"><div class="tiny">המשימה של הבוקר</div><div class="title-s" style="font-size:16px;margin:6px 0 14px">${s.morningTask}</div><button class="btn prim" onclick="clNav(document.querySelectorAll('.cli .botnav button')[1],'cl-diary')">מלאי את היומן ←</button><div class="savehint" style="justify-content:center"><svg class="ico s" viewBox="0 0 24 24"><path d="M12 8v8m-4-4h8M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/></svg>2 דקות · אפשר גם פשוט לענות בוואטסאפ</div></div>
+    <div class="card"><div class="row"><div class="ring"><svg width="54" height="54"><circle cx="27" cy="27" r="23" stroke="#FBEBE1" stroke-width="6" fill="none"/><circle cx="27" cy="27" r="23" stroke="#E2906A" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="144" stroke-dashoffset="${dash(s.day/s.total*100)}"/></svg><div class="rc">${s.day}/${s.total}</div></div><div style="flex:1"><div class="title-s">הליווי שלך עם ${s.consult}</div><div class="tiny">${s.track} · נותרו ${s.total-s.day} ימים</div></div></div></div>
+    <div class="sec-h">הפגישה הבאה</div>
+    <div class="card"><div class="row"><div class="iconbox ib-peach"><svg class="ico s" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></div><div style="flex:1"><div class="title-s">${s.sessions[0][0].split('—')[0]}</div><div class="tiny">היום · ${s.sessions[0][2]} · ${s.sessions[0][1]}</div></div></div></div>
+    <div class="sec-h">ההתקדמות של ${s.baby}</div>
+    <div class="card"><div class="between"><div class="title-s">${s.sparkLabel.split('·')[0]}</div><span class="pill peach">השבוע</span></div><div class="spark">${bars}</div><div style="height:14px"></div></div>`;
+
+  let fields=s.diary.map((f,gi)=>`<span class="fieldlabel">${f[0].replace('{שם}',s.baby)}</span><div class="chipset" data-g="${gi}">${f[1].map((o,oi)=>`<div class="chip ${oi===f[2]?'sel':''}" onclick="pick(this)">${o}</div>`).join('')}</div>`).join('');
+  let disc = s.disclaimer ? `<div class="card" style="background:#FBF6EC;border-color:#EBDCBE;display:flex;gap:9px;align-items:flex-start"><svg class="ico s" style="color:#9A6A14;margin-top:1px" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><div class="tiny" style="color:#7a5a17;line-height:1.5">${s.disclaimer}</div></div>` : '';
+  document.getElementById('cl-diary').innerHTML=`
+    <div class="card tint" style="text-align:center"><div class="title-s">יומן · ${s.track}</div><div class="tiny">רק לוחצים — לא צריך להקליד</div></div>
+    <div class="card">${fields}<div class="savehint"><svg class="ico s" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>נשמר אוטומטית · ${s.consult} רואה את זה מיד</div></div>
+    ${disc}
+    <button class="btn prim" onclick="clToast()">שליחת היומן ✓</button>`;
+
+  let qrs=s.qreplies.map(q=>`<div class="qr" onclick="clReply(this,'${q}')">${q}</div>`).join('');
+  document.getElementById('cl-chat').innerHTML=`
+    <div class="chat"><div class="msg sys">היום · בוט הליווי של ${s.consult}</div>
+    <div class="msg bot">${s.chatGreet}</div><div class="msg me">${s.chatMe}</div><div class="msg bot">${s.chatFollow}</div>
+    <div class="qreplies">${qrs}</div>
+    <div class="msg sys" style="background:var(--peach-l);color:var(--peach-d)">🕘 שעות מענה של ${s.consult}: 09:00–17:00 · נותרו ${s.msgTotal-s.msgUsed} הודעות במיכל</div></div>`;
+
+  document.getElementById('cl-courses').innerHTML=`
+    <div class="sec-h">הקורסים שלי</div>
+    <div class="coursecard"><div class="thumb" style="background:linear-gradient(135deg,#E2906A,#EBB48F)"><svg class="ico" style="width:32px;height:32px" viewBox="0 0 24 24"><path d="m23 7-7 5 7 5V7zM1 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H1z"/></svg></div><div style="padding:13px"><div class="title-s">${s.course}</div><div class="tiny" style="margin:4px 0 9px">שיעור 4 מתוך 9</div><div class="progbar"><i style="width:44%"></i></div><button class="btn prim" style="margin-top:12px">המשך לצפות ←</button></div></div>
+    <div class="coursecard"><div class="thumb" style="background:linear-gradient(135deg,#8B82C9,#A9A2DC)"><svg class="ico" style="width:32px;height:32px" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z"/></svg></div><div style="padding:13px"><div class="title-s">מדריך מומלץ עבורך</div><div class="tiny" style="margin:4px 0 9px">חדש</div><button class="btn ghost">לפרטים · ₪180</button></div></div>`;
+}
+
+function renderAll(){const s=SPECS[CUR];renderProvider(s);renderClient(s);
+  document.querySelectorAll('.prov.phone .screen').forEach(x=>x.classList.remove('on'));document.getElementById('pv-today').classList.add('on');
+  document.querySelectorAll('.cli.phone .screen').forEach(x=>x.classList.remove('on'));document.getElementById('cl-home').classList.add('on');
+  document.querySelectorAll('.prov.phone .botnav button').forEach((b,i)=>b.classList.toggle('on',i===0));
+  document.querySelectorAll('.cli.phone .botnav button').forEach((b,i)=>b.classList.toggle('on',i===0));
+  document.getElementById('legend').innerHTML=`<b>תבנית פעילה: ${s.label} ${s.e}</b> — שימו לב איך שאלות הבוט, שדות היומן, הסטטיסטיקות בכרטיס הלקוחה וההתראות השתנו אוטומטית להתמחות הזו. <b>אותה תשתית, תבנית שונה.</b> נסו להחליף התמחות למעלה ולנווט בלשוניות. זהו פרוטוטיפ ויזואלי — הלוגיקה (וואטסאפ/טלגרם API, DB, תשלומים) תיבנה בשלב הבא.`;
+}
+
+/* ---------- nav + interactions ---------- */
+function buildSpecChips(){document.getElementById('specChips').innerHTML=ORDER.map(k=>`<button class="spec ${k===CUR?'on':''}" data-k="${k}" onclick="setSpec('${k}')"><span class="e">${SPECS[k].e}</span>${SPECS[k].label}</button>`).join('');}
+function setSpec(k){CUR=k;document.querySelectorAll('.spec').forEach(c=>c.classList.toggle('on',c.dataset.k===k));renderAll();}
+function showCols(m){document.getElementById('col-prov').style.display=(m==='cli')?'none':'flex';document.getElementById('col-cli').style.display=(m==='prov')?'none':'flex';['both','prov','cli'].forEach(k=>{const b=document.getElementById('sw-'+k);b.classList.remove('on','prov','cli');});document.getElementById('sw-'+m).classList.add('on',m==='cli'?'cli':'prov');}
+function pvNav(btn,screen){document.querySelectorAll('.prov.phone .botnav button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');pvSet(screen);}
+function pvSet(screen){document.querySelectorAll('.prov.phone .screen').forEach(s=>s.classList.remove('on'));document.getElementById(screen).classList.add('on');document.querySelector('.prov.phone .scroll').scrollTop=0;}
+function clNav(btn,screen){document.querySelectorAll('.cli.phone .botnav button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');document.querySelectorAll('.cli.phone .screen').forEach(s=>s.classList.remove('on'));document.getElementById(screen).classList.add('on');document.querySelector('.cli.phone .scroll').scrollTop=0;}
+function pick(el){el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function clReply(el,txt){const chat=el.closest('.chat');el.parentNode.remove();const m=document.createElement('div');m.className='msg me';m.textContent=txt;chat.appendChild(m);setTimeout(()=>{const r=document.createElement('div');r.className='msg bot';r.textContent='רשמתי ✍️ אעדכן את '+SPECS[CUR].consult+'. שיהיה לכן יום טוב 💛';chat.appendChild(r);chat.scrollTop=chat.scrollHeight;},500);chat.scrollTop=chat.scrollHeight;}
+function clToast(){const t=document.getElementById('toast');t.style.transform='translateX(-50%) translateY(0)';setTimeout(()=>t.style.transform='translateX(-50%) translateY(120px)',2200);}
+
+/* ---------- ONBOARDING WIZARD ---------- */
+let obPick='sleep';
+function obOpen(){document.getElementById('ob-overlay').style.display='flex';obIntro();}
+function obClose(){document.getElementById('ob-overlay').style.display='none';}
+function obProg(n){const p=document.getElementById('ob-prog');p.style.display=n?'block':'none';if(n)document.querySelectorAll('.obp').forEach((b,i)=>b.style.background=i<n?'var(--sage)':'var(--line)');}
+function obIntro(){obProg(0);
+  document.getElementById('ob-body').innerHTML=`<div style="text-align:center;padding:30px 6px">
+    <div style="font-size:64px;margin-bottom:10px">👋</div>
+    <div class="brandfont" style="font-weight:700;font-size:22px;margin-bottom:8px">בואי נקים את הפרקטיקה שלך</div>
+    <div class="muted">שתי דקות וזה רץ — נבחר את ההתמחות שלך, ויהיה לך בוט חי לשלוח ללקוחות.</div></div>`;
+  document.getElementById('ob-foot').innerHTML=`<button class="btn prim" onclick="obStep1()">מתחילות ←</button><span class="tiny" style="white-space:nowrap">בלי כרטיס אשראי</span>`;}
+function obStep1(){obProg(1);
+  let cards=ORDER.map(k=>`<div class="spec" data-k="${k}" onclick="obSel('${k}')" style="justify-content:flex-start;width:100%;margin-bottom:8px;${k===obPick?'background:var(--sage);border-color:var(--sage);color:#fff':''}"><span class="e">${SPECS[k].e}</span>${SPECS[k].label}</div>`).join('');
+  document.getElementById('ob-body').innerHTML=`<div class="brandfont" style="font-weight:700;font-size:19px;margin-bottom:3px">מה את עושה?</div><div class="muted" style="margin-bottom:14px">נבנה לך תבנית מוכנה — שאלות, יומן והסתייגויות.</div>${cards}`;
+  document.getElementById('ob-foot').innerHTML=`<button class="btn prim" onclick="obBuilding()">בחרתי ←</button>`;}
+function obSel(k){obPick=k;document.querySelectorAll('#ob-body .spec').forEach(c=>{const on=c.dataset.k===k;c.style.background=on?'var(--sage)':'var(--cream)';c.style.borderColor=on?'var(--sage)':'var(--line)';c.style.color=on?'#fff':'var(--ink-2)';});}
+function obBuilding(){document.getElementById('ob-body').innerHTML=`<div style="text-align:center;padding:50px 6px"><div style="font-size:50px" class="pulse">👀</div><div class="brandfont" style="font-weight:700;font-size:18px;margin-top:14px">רגע אחד… בונה לך פרקטיקה</div></div><style>.pulse{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.15);opacity:.7}}</style>`;
+  document.getElementById('ob-foot').innerHTML='';setTimeout(obStep2,1400);}
+function obStep2(){obProg(2);const s=SPECS[obPick];
+  document.getElementById('ob-body').innerHTML=`<div class="brandfont" style="font-weight:700;font-size:19px;margin-bottom:3px">בום — הפרקטיקה שלך מוכנה ✨</div><div class="muted" style="margin-bottom:14px">כמה פרטים קטנים ואנחנו ברמה 😊</div>
+    <span class="fieldlabel">השם שלך</span><div class="card" style="margin:4px 0 0;padding:12px 14px">${s.consult} (${s.label})</div>
+    <span class="fieldlabel">אזור זמן</span><div class="card" style="margin:4px 0 0;padding:12px 14px">🇮🇱 ישראל · Asia/Jerusalem</div>
+    <span class="fieldlabel">שאלת הבוקר הראשונה (כבר מנוסחת)</span><div class="card" style="margin:4px 0 0;padding:12px 14px;background:var(--sage-tint)">"${s.steps[0][0].replace('{שם}','{שם התינוק}')}"</div>
+    <div class="tiny" style="margin-top:12px">מיתוג, תשלומים וקורסים — אפשר להוסיף אחר כך. אפשר לדלג.</div>`;
+  document.getElementById('ob-foot').innerHTML=`<button class="btn ghost" style="flex:0 0 auto;width:auto;padding:12px 16px" onclick="obStep3()">דלג</button><button class="btn prim" onclick="obStep3()">המשך ←</button>`;}
+function obStep3(){obProg(3);const s=SPECS[obPick];
+  document.getElementById('ob-body').innerHTML=`<div style="text-align:center"><div style="font-size:48px">🎉</div><div class="brandfont" style="font-weight:700;font-size:20px;margin:6px 0 4px">את חיה. כל הכבוד!</div><div class="muted" style="margin-bottom:14px">הנה הבוט שלך — חי ופועל. כל לקוחה שתתחיל אותו תופיע אצלך.</div></div>
+    <div class="card" style="background:var(--sage-tint)"><div class="tiny">קישור הצטרפות לבוט</div><div class="row" style="margin-top:6px"><div class="title-s" style="flex:1;direction:ltr;text-align:left;font-size:13px">t.me/${s.label==='יועצת שינה'?'sleep':'care'}bot_${s.consult}</div><span class="pill green">העתקה</span></div></div>
+    <div class="tiny" style="margin:12px 2px 6px">כך זה ייראה אצל הלקוחה:</div>
+    <div class="card" style="padding:12px"><div class="msg bot" style="max-width:100%;background:var(--cream-2)">${s.chatGreet}</div></div>`;
+  document.getElementById('ob-foot').innerHTML=`<button class="btn prim" onclick="obFinish()">שתפי את הקישור · לדשבורד ←</button>`;}
+function obFinish(){obClose();setSpec(obPick);
+  const t=document.getElementById('toast');t.textContent='🎉 הפרקטיקה הוקמה! התבנית של '+SPECS[obPick].label+' פעילה';t.style.transform='translateX(-50%) translateY(0)';setTimeout(()=>{t.style.transform='translateX(-50%) translateY(120px)';t.textContent='היומן נשלח ✓ היועצת קיבלה התראה';},2600);
+  document.getElementById('stage').scrollIntoView({behavior:'smooth'});}
+
+buildSpecChips();renderAll();
+</script>
+</body>
+</html>
